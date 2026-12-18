@@ -153,7 +153,13 @@ func _getNodeByText(parent:TreeItem,text:String)->TreeItem:
 		if(_node.get_text(0)==text):
 			return(_node)
 	return(null)
-	
+
+func sort_ascending(a, b):
+	if a["a"] < b["a"]:
+		return true
+	return false
+
+
 func _appendDir(item: TreeItem)->void:
 	if !is_inside_tree():
 		return
@@ -170,8 +176,10 @@ func _appendDir(item: TreeItem)->void:
 			#dir.list_dir_begin()
 			#var file_name = dir.get_next()
 			#while file_name != "":
-			var _dirs:=dir.get_directories()
-			for file_name in _dirs:
+			var _dirs:=Array(dir.get_directories()).map(func(x):return {"a":x.to_lower(),"b":x})
+			_dirs.sort_custom(sort_ascending)
+			for entry in _dirs:
+				var file_name = entry["b"]
 				#if dir.current_is_dir():
 				var node:TreeItem=_getNodeByText(item,file_name)
 				if(!node):
